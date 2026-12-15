@@ -97,5 +97,5 @@ jobs:
           NODE
           )
           if [[ "$publish" == true ]]; then
-            npm publish "$archive" --access public --ignore-scripts
+            npm publish "./$archive" --access public --ignore-scripts
           fi
