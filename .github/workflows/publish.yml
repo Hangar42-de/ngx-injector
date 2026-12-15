@@ -1,0 +1,101 @@
+name: Publish to npm
+
+on:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: npm-publish-injector
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - name: Build Angular 8 library
+        env:
+          NODE_OPTIONS: --openssl-legacy-provider
+        run: npm run build -- ngx-injector
+      - name: Verify the npm package
+        run: |
+          node -e '
+            const source = require("./projects/ngx-injector/package.json");
+            const built = require("./dist/ngx-injector/package.json");
+            if (source.name !== "@hangar42/ngx-injector" ||
+                source.name !== built.name || source.version !== built.version) {
+              throw new Error("Unexpected package name or version in dist");
+            }
+          '
+          mkdir packed
+          npm pack ./dist/ngx-injector --pack-destination packed --ignore-scripts
+      - uses: actions/upload-artifact@v7
+        with:
+          name: npm-package
+          path: packed/*.tgz
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: npm-package
+          path: packed
+      - name: Publish new stable version with npm Trusted Publishing
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          archives=(packed/*.tgz)
+          [[ ${#archives[@]} == 1 ]]
+          archive="${archives[0]}"
+          tar -xOzf "$archive" package/package.json > "$RUNNER_TEMP/package.json"
+          npm view @hangar42/ngx-injector versions dist-tags --json > "$RUNNER_TEMP/npm-package.json"
+          publish=$(node - "$RUNNER_TEMP" <<'NODE'
+          const fs = require("node:fs");
+          const dir = process.argv[2];
+          const { name, version } = JSON.parse(fs.readFileSync(dir + "/package.json", "utf8"));
+          const { versions, "dist-tags": tags } = JSON.parse(fs.readFileSync(dir + "/npm-package.json", "utf8"));
+          const stable = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
+          if (name !== "@hangar42/ngx-injector" || !stable.test(version)) {
+            throw new Error("Unexpected package name or non-stable version");
+          }
+          if (!Array.isArray(versions) || !stable.test(tags?.latest)) {
+            throw new Error("Cannot verify published versions and stable latest dist-tag");
+          }
+          if (versions.includes(version)) {
+            console.error(`Skipping ${version}: already published. Bump the library version for a new release.`);
+            console.log("false");
+          } else {
+            const latest = tags.latest.split(".").map(BigInt);
+            const firstDifference = version.split(".").map(BigInt)
+              .map((part, index) => part - latest[index]).find(part => part !== 0n);
+            if (!(firstDifference > 0n)) {
+              throw new Error(`Refusing to move latest backwards from ${tags.latest} to ${version}`);
+            }
+            console.log("true");
+          }
+          NODE
+          )
+          if [[ "$publish" == true ]]; then
+            npm publish "$archive" --access public --ignore-scripts
+          fi
