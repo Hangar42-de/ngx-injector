@@ -1,31 +1,32 @@
-import {ComponentFactoryResolver, Injectable, Injector, ApplicationRef, EmbeddedViewRef} from '@angular/core';
+import { DOCUMENT } from '@angular/common';
+import { ApplicationRef, createComponent, EnvironmentInjector, Injectable, Injector, Type } from '@angular/core';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Injectable({ providedIn: 'root' })
 export class InjectorService {
+  constructor(
+    private applicationRef: ApplicationRef,
+    private environmentInjector: EnvironmentInjector,
+    private injector: Injector,
+  ) {}
 
-  constructor(private componentFactoryResolver: ComponentFactoryResolver,
-              private applicationRef: ApplicationRef,
-              private injector: Injector) {
-  }
-
-
-  public injectComponent(component, params = {}) {
-    const componentRef = this.createComponent(component);
-
-    Object.assign(componentRef.instance, params);
-
-    this.applicationRef.attachView(componentRef.hostView);
-
-    const domElem = (componentRef.hostView as EmbeddedViewRef<any>).rootNodes[0] as HTMLElement;
-
-    document.body.appendChild(domElem);
-  }
-
-  private createComponent(component) {
-    return this.componentFactoryResolver
-      .resolveComponentFactory(component)
-      .create(this.injector);
+  public injectComponent(component: Type<any>, params = {}): void {
+    const componentRef = createComponent(component, {
+      environmentInjector: this.environmentInjector,
+      elementInjector: this.injector,
+    });
+    const element = componentRef.location.nativeElement as HTMLElement;
+    try {
+      // Preserve direct property assignment (including non-input properties and setters).
+      // setInput would change input aliases, transforms and ngOnChanges semantics.
+      Object.assign(componentRef.instance, params);
+      this.applicationRef.attachView(componentRef.hostView);
+      componentRef.onDestroy(() => element.remove());
+      this.injector.get(DOCUMENT).body.appendChild(element);
+      componentRef.changeDetectorRef.markForCheck();
+    } catch (error) {
+      componentRef.destroy();
+      element.remove();
+      throw error;
+    }
   }
 }
