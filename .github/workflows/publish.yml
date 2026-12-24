@@ -22,9 +22,7 @@ jobs:
           registry-url: https://registry.npmjs.org
           package-manager-cache: false
       - run: npm ci --ignore-scripts
-      - name: Build Angular 8 library
-        env:
-          NODE_OPTIONS: --openssl-legacy-provider
+      - name: Build Angular 22 library
         run: npm run build -- ngx-injector
       - name: Verify the npm package
         run: |
