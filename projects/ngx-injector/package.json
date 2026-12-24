@@ -1,6 +1,6 @@
 {
   "name": "@hangar42/ngx-injector",
-  "version": "0.1.4",
+  "version": "1.0.0",
   "private": false,
   "homepage": "https://hangar42.de",
   "repository": {
@@ -12,13 +12,19 @@
     "email": "bugs@hangar42.de"
   },
   "author": {
-    "name": "Dennis Rösner",
+    "name": "Dennis R\u00f6sner",
     "email": "dennis@hangar42.de",
     "url": "https://xn--rsner-jua.de/"
   },
   "license": "GPL-3.0",
   "peerDependencies": {
-    "@angular/common": "^8.2.5",
-    "@angular/core": "^8.2.5"
+    "@angular/common": "^22.3.0",
+    "@angular/core": "^22.3.0"
+  },
+  "dependencies": {
+    "tslib": "^2.3.0"
+  },
+  "exports": {
+    ".": "./src/public-api.ts"
   }
 }

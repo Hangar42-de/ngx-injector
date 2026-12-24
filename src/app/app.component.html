@@ -418,12 +418,14 @@
   </div>
 
   <!-- Terminal -->
-  <div class="terminal" [ngSwitch]="selection.value">
-      <pre *ngSwitchDefault>ng generate component xyz</pre>
-      <pre *ngSwitchCase="'material'">ng add @angular/material</pre>
-      <pre *ngSwitchCase="'dependency'">ng add _____</pre>
-      <pre *ngSwitchCase="'test'">ng test</pre>
-      <pre *ngSwitchCase="'build'">ng build --prod</pre>
+  <div class="terminal">
+    @switch (selection.value) {
+      @default { <pre>ng generate component xyz</pre> }
+      @case ('material') { <pre>ng add @angular/material</pre> }
+      @case ('dependency') { <pre>ng add _____</pre> }
+      @case ('test') { <pre>ng test</pre> }
+      @case ('build') { <pre>ng build --configuration production</pre> }
+    }
   </div>
 
   <!-- Links -->

@@ -12,19 +12,19 @@ ngxInjector is a simple and lightweight Angular module build to dynamically inje
 
 ## Usage
 
-##### 1. Include InjectorModule as a dependency in your desired module:
+##### 1. Include NgxInjectorModule as a dependency in your desired module:
   ```javascript
-  import {InjectorModule} from 'ngx-injector';
+  import {NgxInjectorModule} from '@hangar42/ngx-injector';
   ...
   imports: [
-    InjectorModule,
+    NgxInjectorModule,
     ...
    ]
   ```
 
 ##### 2. Use The InjectorService
  ```javascript
-  import {InjectorService} from 'ngx-injector';
+  import {InjectorService} from '@hangar42/ngx-injector';
   import {SomeComponent} from '../some.component';
   ...
 
@@ -40,10 +40,25 @@ ngxInjector is a simple and lightweight Angular module build to dynamically inje
 
 ## Development
 
-* Clone the repo or [download](https://github.com/Hangar42-de/ngx-injectorf/archive/master.zip) it
-* Install dependencies: ``npm install``
-* Run ``ng build --project ngx-injector``
-* Run ``ng serve``
+* Clone the repo or [download](https://github.com/Hangar42-de/ngx-injector/archive/master.zip) it
+* Use supported Angular 22 tooling (Node.js 24.15+ within the 24.x line, npm 11).
+* Install dependencies: `npm ci --ignore-scripts`.
+* Build the library: `npm run build -- ngx-injector`.
+* Start the demo: `npm start`.
+* Run tests: `npm test -- --watch=false`.
+* Test a fresh consumer installing the actual tarball: `bash scripts/test-packed-consumer.sh`.
+
+Angular 22 support begins with version 1.0.0. This is a breaking Angular
+peer-dependency upgrade. The NgxInjectorModule and InjectorService names,
+`injectComponent(component, params?)` return value (void), direct property
+assignment and insertion into the document body are preserved. Direct assignment
+intentionally does not invoke Angular input transformation or ngOnChanges.
+The application owns the attached views; application destruction removes their
+elements. The old Angular 8 development dependencies are replaced, not overridden.
+The constructor now uses modern Angular DI, not the removed ComponentFactoryResolver;
+manual construction must be migrated to injection through Angular. Signal inputs
+are not assigned via this legacy plain-property API.
+Use version 0.1.4 if you still need Angular 8 support.
 
 ## License
 
@@ -53,3 +68,17 @@ GPLv3 [Link](https://github.com/Hangar42-de/ngx-injector/blob/master/LICENSE/)
 
 - [Hangar 42](https://hangar42.de)
 - [Dennis Rösner](https://rösner.de)
+
+## npm releases
+
+Develop and review changes on `dev`, then merge into `master`. A push
+to `master` builds and checks the library; it publishes only a new stable version
+of `@hangar42/ngx-injector` newer than the current npm `latest`. For a release, bump
+`projects/ngx-injector/package.json` before merging. Changes to the demo or release
+workflow alone do not require a version bump.
+
+One-time setup: in the npm settings for `@hangar42/ngx-injector`, add a GitHub
+Actions Trusted Publisher with organization `Hangar42-de`, repository
+`ngx-injector` and workflow filename `publish.yml`. Leave Environment blank.
+Enable direct `npm publish` if npm asks which commands to allow. The workflow
+uses GitHub-hosted runners and OIDC; do not add an npm access token.
