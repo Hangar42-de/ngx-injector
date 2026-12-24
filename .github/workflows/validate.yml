@@ -16,7 +16,7 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run build -- ngx-injector
       - run: npm run build -- injector-demo
-      - run: npm test -- --watch=false
+      - run: npm test -- --watch=false --coverage --coverage-reporters=text --coverage-reporters=html --coverage-reporters=lcov
       - run: npm pack ./dist/ngx-injector --dry-run --ignore-scripts
       - run: npm audit --audit-level=high
       - run: bash scripts/test-packed-consumer.sh

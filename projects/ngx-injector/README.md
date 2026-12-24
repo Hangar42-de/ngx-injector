@@ -48,8 +48,8 @@ ngxInjector is a simple and lightweight Angular module build to dynamically inje
 * Run tests: `npm test -- --watch=false`.
 * Test a fresh consumer installing the actual tarball: `bash scripts/test-packed-consumer.sh`.
 
-Angular 22 migration candidate: this is a breaking Angular peer-dependency
-upgrade, staged as 1.0.0-beta.0. The NgxInjectorModule and InjectorService names,
+Angular 22 support begins with version 1.0.0. This is a breaking Angular
+peer-dependency upgrade. The NgxInjectorModule and InjectorService names,
 `injectComponent(component, params?)` return value (void), direct property
 assignment and insertion into the document body are preserved. Direct assignment
 intentionally does not invoke Angular input transformation or ngOnChanges.
@@ -58,7 +58,7 @@ elements. The old Angular 8 development dependencies are replaced, not overridde
 The constructor now uses modern Angular DI, not the removed ComponentFactoryResolver;
 manual construction must be migrated to injection through Angular. Signal inputs
 are not assigned via this legacy plain-property API.
-The public npm release remains unchanged until migration review.
+Use version 0.1.4 if you still need Angular 8 support.
 
 ## License
 
